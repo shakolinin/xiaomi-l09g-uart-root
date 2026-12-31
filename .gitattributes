@@ -12,3 +12,4 @@ LICENSE text
 *.png   binary
 *.jpg   binary
 *.exe   binary
+installer/dropbearmulti binary

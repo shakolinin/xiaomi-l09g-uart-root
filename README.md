@@ -107,6 +107,22 @@ l09g-uart-root.exe --monitor
 
 ## Постоянный SSH (необязательно, только по ключу)
 
+**Проще всего — установщиком в один клик.** `.exe` умеет после рутинга сам развернуть постоянный SSH + OTA-блок на `/data` (dropbear вшит в `.exe`, ты передаёшь только свой публичный ключ):
+
+```
+l09g-uart-root.exe --install --pubkey C:\путь\к\твоему_ключу.pub
+```
+
+Он поймает U-Boot, загрузится в root, смонтирует `/data`, зальёт dropbear по UART (с проверкой sha256), пропишет `authorized_keys` и `autostart.sh` (SSH на :2222 + [OTA-блок](#блокировка-ota-необязательно)), затем отмонтирует. После перезагрузки:
+
+```
+ssh -i C:\путь\к\твоему_ключу -p 2222 root@<IP_колонки>
+```
+
+> ⚠️ Серийная заливка dropbear идёт по UART (~30 c). В стоковую прошивку ничего не пишется — всё только в `/data`. Публичный ключ создаётся так: `ssh-keygen -t ed25519 -f my_key` → используешь `my_key.pub`.
+
+### Вручную (если хочешь контролировать процесс)
+
 Root через UART пропадает после перезагрузки. Чтобы иметь постоянный доступ по сети — положите на раздел `/data`:
 
 - свой **публичный** ключ в `/data/ssh/authorized_keys`;
@@ -236,6 +252,22 @@ It depends only on .NET Framework 4.x, which is built into Windows.
 ---
 
 ## Persistent SSH (optional, key-only)
+
+**Easiest — the one-click installer.** The `.exe` can set everything up after rooting: it deploys persistent SSH + the OTA block onto `/data` (dropbear is bundled inside the `.exe`; you only pass your own public key):
+
+```
+l09g-uart-root.exe --install --pubkey C:\path\to\your_key.pub
+```
+
+It catches U-Boot, boots to root, mounts `/data`, transfers dropbear over UART (sha256-verified), writes `authorized_keys` and `autostart.sh` (SSH on :2222 + the [OTA block](#blocking-ota-optional)), then unmounts. After a reboot:
+
+```
+ssh -i C:\path\to\your_key -p 2222 root@<speaker_ip>
+```
+
+> ⚠️ The dropbear transfer goes over UART (~30 s). Nothing is written to the stock firmware — everything lives in `/data`. Make a key with `ssh-keygen -t ed25519 -f my_key`, then use `my_key.pub`.
+
+### Manual (if you want to drive it yourself)
 
 UART root is gone after a reboot. For persistent network access, place on the `/data` partition:
 
