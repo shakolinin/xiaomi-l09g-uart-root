@@ -1,0 +1,19 @@
+# Never commit secrets or personal data
+*.pem
+*.key
+*_ed25519
+*_rsa
+id_*
+authorized_keys
+known_hosts
+*.token
+*token*.txt
+config.local*
+secrets*
+*.pid
+
+# OS / editor noise
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
