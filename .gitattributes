@@ -11,3 +11,4 @@ LICENSE text
 # Binary assets
 *.png   binary
 *.jpg   binary
+*.exe   binary

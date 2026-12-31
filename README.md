@@ -13,9 +13,12 @@
 ## Содержимое / Contents
 
 ```
-root.ps1         Главная программа (Windows) — ловит U-Boot и даёт root-шелл
-autostart.sh     Необязательный хук для постоянного SSH (только по ключу)
-images/          Фото подключения
+l09g-uart-root.exe   Готовая программа (Windows) — ловит U-Boot и даёт root-шелл.
+                     Ничего доустанавливать не нужно (работает на любом Win 10/11).
+root.ps1             То же самое в виде PowerShell-скрипта (альтернатива / исходник)
+src/Program.cs       Исходный код .exe (C#)
+autostart.sh         Необязательный хук для постоянного SSH (только по ключу)
+images/              Фото подключения
 ```
 
 ---
@@ -75,22 +78,26 @@ SSH — это **сетевая проходная**, и она работает
 ## Прошивка / получение root
 
 1. Установите драйвер переходника, если нужно (для CH340 — драйвер CH341SER). В «Диспетчере устройств» появится `COM`-порт.
-2. Запустите программу (она сама найдёт порт):
+2. Запустите программу — она сама найдёт порт. **Ничего доустанавливать не нужно**, `.exe` работает на любом Windows 10/11:
 
+   **Вариант А — готовый `.exe` (рекомендуется):** дважды кликните `l09g-uart-root.exe` или запустите в терминале:
+   ```
+   l09g-uart-root.exe
+   l09g-uart-root.exe --port COM10
+   ```
+   > При первом запуске Windows SmartScreen может предупредить про «неизвестного издателя» (файл без подписи) — нажмите *Подробнее → Выполнить в любом случае*.
+
+   **Вариант Б — PowerShell-скрипт** (то же самое, если предпочитаете исходник):
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\root.ps1
-   ```
-   или с явным портом:
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\root.ps1 -Port COM10
    ```
 
 3. Когда программа напишет *«POWER-CYCLE the speaker now»* — **выдерните и снова вставьте питание колонки**. Программа «застучит» в порт, перехватит отсчёт автозагрузки U-Boot и впрыснет root-загрузку.
 4. Через несколько секунд в окне появится приглашение `#`. Наберите `id` — должно быть `uid=0(root)`. Готово, вы root.
 
-Чтобы просто открыть серийный терминал (без рутинга), есть режим:
-```powershell
-powershell -ExecutionPolicy Bypass -File .\root.ps1 -Monitor
+Чтобы просто открыть серийный терминал (без рутинга):
+```
+l09g-uart-root.exe --monitor
 ```
 Выход из терминала — **Ctrl+]**.
 
@@ -178,24 +185,39 @@ The back of the **AS09A** board has three labeled pads: **`UART_TX`**, **`UART_G
 ## Flashing / getting root
 
 1. Install the adapter driver if needed (CH340 → CH341SER). A `COM` port will appear in Device Manager.
-2. Run the program (it auto-detects the port):
+2. Run the program — it auto-detects the port. **Nothing to install**; the `.exe` runs on any Windows 10/11:
 
+   **Option A — the ready-made `.exe` (recommended):** double-click `l09g-uart-root.exe`, or run it in a terminal:
+   ```
+   l09g-uart-root.exe
+   l09g-uart-root.exe --port COM10
+   ```
+   > On first launch Windows SmartScreen may warn about an "unknown publisher" (the file is unsigned) — click *More info → Run anyway*.
+
+   **Option B — the PowerShell script** (same thing, if you prefer the source):
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\root.ps1
-   ```
-   or with an explicit port:
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\root.ps1 -Port COM10
    ```
 
 3. When it says *"POWER-CYCLE the speaker now"* — **unplug and replug the speaker's power**. The program hammers the port, interrupts the U-Boot autoboot countdown and injects the root boot.
 4. After a few seconds you get a `#` prompt. Type `id` — it should show `uid=0(root)`. You are root.
 
 Just a serial terminal (no rooting):
-```powershell
-powershell -ExecutionPolicy Bypass -File .\root.ps1 -Monitor
+```
+l09g-uart-root.exe --monitor
 ```
 Leave the terminal with **Ctrl+]**.
+
+### Build the .exe from source (optional)
+
+The `.exe` is built with the C# compiler that ships with every Windows 10/11
+(no SDK, no install needed):
+
+```
+csc /optimize+ /out:l09g-uart-root.exe /r:System.Management.dll src\Program.cs
+```
+(`csc.exe` lives in `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\`.)
+It depends only on .NET Framework 4.x, which is built into Windows.
 
 > Tip: catching is easier if you start `root.ps1` **before** powering the speaker on — the interrupt window is short.
 
