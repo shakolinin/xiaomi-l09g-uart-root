@@ -23,6 +23,28 @@ sleep 20
 D=/data/uartroot
 BB=/sbin/busybox
 
+# ---------------------------------------------------------------------------
+# Optional OTA block. Set BLOCK_OTA=0 to skip it.
+# Stops the firmware from auto-updating itself (an OTA would wipe root).
+# Reversible, and it does NOT touch cast_receiver, so casting keeps working.
+#   - update_engine (Cast/Omaha updater) fetches from tools.google.com, so we
+#     pin that host to 127.0.0.1 in /etc/hosts. localhost is kept; google.com
+#     as a whole is NOT blocked (that would break Cast / the assistant).
+#   - ota_service (Xiaomi's /bin/mi_ota_service) -> stop + kill.
+#   - drop any firmware image already staged for install.
+# ---------------------------------------------------------------------------
+BLOCK_OTA=1
+if [ "$BLOCK_OTA" = "1" ]; then
+    stop ota_service 2>/dev/null
+    $BB killall -9 mi_ota_service 2>/dev/null
+    # Deterministic rewrite: the stock /etc/hosts has no trailing newline, so a
+    # naive '>>' append would glue the new entry onto the localhost line.
+    $BB printf '%s\n' '127.0.0.1 localhost' '127.0.0.1 tools.google.com' > /etc/hosts
+    stop update_engine 2>/dev/null
+    $BB rm -f /data/chrome/cache/ota.zip 2>/dev/null
+    echo "OTA block applied"
+fi
+
 # The ramfs root is writable but sparse: no /etc/passwd, /etc/group or
 # /etc/shells. dropbear refuses login for a user it cannot resolve, so we
 # create the minimal account database first. (This is why key-only SSH failed

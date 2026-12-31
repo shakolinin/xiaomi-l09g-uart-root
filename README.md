@@ -121,6 +121,18 @@ ssh -i <ваш_приватный_ключ> -p 2222 root@<IP_колонки>
 
 ---
 
+## Блокировка OTA (необязательно)
+
+Стоковая прошивка сама обновляется «по воздуху» (OTA), а обновление **затирает root**. Хук [`autostart.sh`](autostart.sh) умеет это блокировать — переключатель `BLOCK_OTA=1` в начале файла (`0` — выключить). Блокировка **обратимая** и **не ломает Cast** (`cast_receiver` не трогается):
+
+- **`update_engine`** (апдейтер Cast/Omaha) ходит на `tools.google.com` — этот хост прописывается в `/etc/hosts` на `127.0.0.1`. `localhost` сохраняется, весь `google.com` НЕ блокируется.
+- **`ota_service`** (`mi_ota_service`, Xiaomi-OTA) — `stop` + `kill`.
+- Удаляется уже скачанный образ `/data/chrome/cache/ota.zip`.
+
+Применяется при каждой загрузке (том `/etc` волатильный, сбрасывается на каждом старте).
+
+---
+
 ## Безопасность и восстановление
 
 - Доступ получается **локально, по проводу**, без эксплойтов и без сети.
@@ -236,6 +248,18 @@ The speaker then serves SSH on port **2222**, **key-only** (passwords and telnet
 ```
 ssh -i <your_private_key> -p 2222 root@<speaker_ip>
 ```
+
+---
+
+## Blocking OTA (optional)
+
+The stock firmware updates itself over the air (OTA), and an update **wipes root**. The [`autostart.sh`](autostart.sh) hook can block this — toggle `BLOCK_OTA=1` at the top of the file (`0` disables it). The block is **reversible** and does **not** break Cast (`cast_receiver` is left alone):
+
+- **`update_engine`** (the Cast/Omaha updater) talks to `tools.google.com` — that host is pinned to `127.0.0.1` in `/etc/hosts`. `localhost` is kept; `google.com` as a whole is NOT blocked.
+- **`ota_service`** (`mi_ota_service`, Xiaomi OTA) — `stop` + `kill`.
+- Any already-downloaded `/data/chrome/cache/ota.zip` image is removed.
+
+Re-applied on every boot (the `/etc` filesystem is volatile and reset at each start).
 
 ---
 
